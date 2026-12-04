@@ -8,19 +8,26 @@
 # Fits (a) PGLS via caper/nlme with Brownian + lambda models,
 #      (b) a Bayesian phylogenetic mixed model via brms as robustness.
 #
-# Inputs (working dir):
-#   otl_tree.nwk        (from build_otl_tree.R)
-#   pgls_input.tsv      (species, tree_tip, gini, logN, logS, ...)
+# Inputs (read from data/):
+#   phylogeny/otl_tree.nwk    Open Tree of Life tree (the script that built it, build_otl_tree.R, is not in this repository)
+#   derived/pgls_clades.tsv   species, tree_tip, gini, logN, logS, clade, ... (from analysis/process_counts.py + tree matching)
+# Outputs (results/phylogenetic_correction/): pgls_gini_logN_results.csv (read by plot_phylo.py), pgls_fits.rds, pgls_equalbranch.rds
+# The Bayesian model is slow (30-90 min) and needs brms; run it only with  RUN_BRMS=1 Rscript phylogenetic_correction/fit_pgls.R
+# Usage: Rscript phylogenetic_correction/fit_pgls.R
 # ============================================================
 
-pkgs <- c("ape","nlme","caper","phytools","geiger")
-new <- pkgs[!pkgs %in% installed.packages()[,"Package"]]
-if(length(new)) install.packages(new, repos="https://cloud.r-project.org")
-suppressPackageStartupMessages({library(ape);library(nlme);library(caper);library(phytools)})
+for (p in c("ape", "nlme", "caper", "phytools"))
+  if (!requireNamespace(p, quietly = TRUE)) stop("package '", p, "' is required (see environment/install_R_packages.R)")
+suppressPackageStartupMessages({library(ape); library(nlme); library(caper); library(phytools)})
+script_path <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1])
+root <- dirname(dirname(normalizePath(script_path)))                     # repository root
+data_dir <- file.path(root, "data"); out_dir <- file.path(root, "results", "phylogenetic_correction")
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
 
 ## ---- data ----
-d <- read.delim("pgls_input.tsv", stringsAsFactors=FALSE)
-tr <- read.tree("otl_tree.nwk")
+d <- read.delim(file.path(data_dir, "derived", "pgls_clades.tsv"), stringsAsFactors=FALSE)
+d <- d[!is.na(d$gini) & !is.na(d$logN) & !is.na(d$logS), ]
+tr <- read.tree(file.path(data_dir, "phylogeny", "otl_tree.nwk"))
 
 # tidy tree tip labels to match d$tree_tip: strip OTL qualifier residue, underscores->spaces
 clean <- function(x){
@@ -82,7 +89,7 @@ print(summary(m_bm)$coefficients)
 cat("\n--- OLS baseline (no phylogeny) ---\n")
 print(summary(lm(gini ~ logN + logS, data=d))$coefficients)
 
-saveRDS(list(lambda=m_lam, bm=m_bm), "pgls_fits.rds")
+saveRDS(list(lambda=m_lam, bm=m_bm), file.path(out_dir, "pgls_fits.rds"))
 
 ## ---- branch-length sensitivity: all branches = 1 -------------------
 ## Maximal departure from Grafen: discard all depth info, keep only
@@ -106,14 +113,23 @@ cmp <- rbind(
 )
 cat("\n--- beta_logN across branch-length / model assumptions ---\n")
 print(round(cmp,5))
-saveRDS(m_eq, "pgls_equalbranch.rds")
+saveRDS(m_eq, file.path(out_dir, "pgls_equalbranch.rds"))
+
+## ---- machine-readable results (read by plot_phylo.py) ----
+ci_lam <- tryCatch(pgls.confint(m_lam, "lambda")$ci.val, error = function(e) c(NA, NA))
+get <- function(co, model, lam) data.frame(model = model, n = nrow(d), beta_logN = co["logN", 1], se = co["logN", 2], t = co["logN", 3], p = co["logN", 4], lambda = lam)
+res <- rbind(get(summary(lm(gini ~ logN + logS, data = d))$coefficients, "OLS (no phylogeny)", NA),
+             get(summary(m_lam)$coefficients, "PGLS, lambda-ML", unname(m_lam$param["lambda"])),
+             get(summary(m_bm)$coefficients, "PGLS, Brownian (lambda = 1)", 1),
+             get(summary(m_eq)$coefficients, "PGLS, equal branches", unname(m_eq$param["lambda"])))
+res$lambda_lo <- c(NA, ci_lam[1], NA, NA); res$lambda_hi <- c(NA, ci_lam[2], NA, NA)
+write.csv(res, file.path(out_dir, "pgls_gini_logN_results.csv"), row.names = FALSE)
 
 ## ================= brms robustness =================
-if(!requireNamespace("brms", quietly=TRUE)){
-  install.packages("brms", repos="https://cloud.r-project.org")
-}
-if(!requireNamespace("brms", quietly=TRUE)){
-  message("\nbrms unavailable; skipping Bayesian model.")
+if (!identical(Sys.getenv("RUN_BRMS"), "1")) {
+  message("\nBayesian model skipped (set RUN_BRMS=1 to run it; needs brms).")
+} else if (!requireNamespace("brms", quietly=TRUE)) {
+  message("\nbrms is not installed; skipping Bayesian model.")
 } else {
   suppressPackageStartupMessages(library(brms))
   # phylo covariance (NOT correlation) matrix, rows/cols named by tip
@@ -133,13 +149,14 @@ if(!requireNamespace("brms", quietly=TRUE)){
              chains=4, cores=4, iter=3000, warmup=1500,
              control=list(adapt_delta=0.99, max_treedepth=12), seed=1)
   print(summary(fit))
-  saveRDS(fit, "brms_fit.rds")
+  saveRDS(fit, file.path(out_dir, "brms_fit.rds"))
   # phylogenetic signal as a variance partition (Bayesian analogue of lambda)
   h <- hypothesis(fit,
         "sd_phylo__Intercept^2 / (sd_phylo__Intercept^2 + sigma^2) = 0",
         class=NULL)
   cat("\nPhylogenetic signal (variance partition, ~lambda):\n"); print(h)
-  cat("\nlogN 95% CrI:\n"); print(posterior_interval(fit, pars="b_logN"))
+  ci <- posterior_interval(fit, pars="b_logN"); cat("\nlogN 95% CrI:\n"); print(ci)
+  write.csv(data.frame(model="Bayesian phylogenetic mixed model", beta_logN=fixef(fit)["logN","Estimate"], lo=ci[1,1], hi=ci[1,2]), file.path(out_dir, "bayesian_gini_logN_results.csv"), row.names=FALSE)
 }
 
 cat("\nDONE. Key question: does the logN coefficient stay positive & significant\n",

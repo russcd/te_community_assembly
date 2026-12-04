@@ -1,0 +1,3 @@
+inputs,response,b_l_arr,se,P,b_l_exp,n
+original,gini,-0.0521,0.0049,0.0,0.0099,1003
+corrected,gini,-0.0489,0.0042,0.0,0.0184,1003

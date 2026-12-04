@@ -1,0 +1,65 @@
+shared tips to split: 13 
+matched rows for fit: 1042 
+
+--- PGLS: gini ~ logN + logS, lambda ML ---
+
+Call:
+pgls(formula = gini ~ logN + logS, data = cd, lambda = "ML")
+
+Residuals:
+     Min       1Q   Median       3Q      Max 
+-1.02990 -0.09349 -0.00595  0.10261  0.73874 
+
+Branch length transformations:
+
+kappa  [Fix]  : 1.000
+lambda [ ML]  : 0.924
+   lower bound : 0.000, p = < 2.22e-16
+   upper bound : 1.000, p = < 2.22e-16
+   95.0% CI   : (0.888, 0.948)
+delta  [Fix]  : 1.000
+
+Coefficients:
+              Estimate Std. Error  t value Pr(>|t|)    
+(Intercept) -0.1034124  0.0967605  -1.0687   0.2854    
+logN         0.1076830  0.0041064  26.2232   <2e-16 ***
+logS        -0.0866022  0.0055715 -15.5438   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.1938 on 1039 degrees of freedom
+Multiple R-squared: 0.4802,	Adjusted R-squared: 0.4792 
+F-statistic: 479.9 on 2 and 1039 DF,  p-value: < 2.2e-16 
+
+lambda estimate: 0.9238265 
+
+--- PGLS: Brownian (lambda=1) for comparison ---
+               Estimate   Std. Error      t value    Pr(>|t|)
+(Intercept)  0.05237859 24.050311699  0.002177876 0.998262726
+logN         0.05518313  0.005030937 10.968757236 0.000000000
+logS        -0.01583768  0.005409764 -2.927609395 0.003490261
+
+--- OLS baseline (no phylogeny) ---
+               Estimate  Std. Error   t value      Pr(>|t|)
+(Intercept)  0.10663850 0.008661772  12.31140  1.304020e-32
+logN         0.07015708 0.002016025  34.79970 1.580199e-176
+logS        -0.05736114 0.003548815 -16.16346  1.361075e-52
+
+===== BRANCH-LENGTH SENSITIVITY: all branches = 1 =====
+lambda (equal-branch tree): 0.9919194 
+               Estimate  Std. Error    t value     Pr(>|t|)
+(Intercept) -0.15274953 0.042226202  -3.617411 0.0003118747
+logN         0.11638820 0.004178721  27.852590 0.0000000000
+logS        -0.08945616 0.005606905 -15.954641 0.0000000000
+
+--- beta_logN across branch-length / model assumptions ---
+                Estimate Std. Error  t value Pr(>|t|)
+Grafen_lambdaML  0.10768    0.00411 26.22317        0
+Grafen_Brownian  0.05518    0.00503 10.96876        0
+EqualBranch_ML   0.11639    0.00418 27.85259        0
+OLS              0.07016    0.00202 34.79970        0
+
+Bayesian model skipped (set RUN_BRMS=1 to run it; needs brms).
+
+DONE. Key question: does the logN coefficient stay positive & significant
+ under lambda-ML PGLS (and brms)?  If yes, Prediction 1 is not a phylogenetic artifact.

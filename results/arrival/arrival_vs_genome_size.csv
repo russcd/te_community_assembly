@@ -1,0 +1,11 @@
+version,group,n,spearman_arrivals_vs_genome_size,P,median_arrival_fraction
+original,Fish,87,0.3866,0.0002,0.066
+original,Fungi,270,0.1741,0.0041,0.0261
+original,Insecta,151,0.3024,0.0002,0.0628
+original,Land plants,108,-0.0834,0.3909,0.0184
+original,Mammalia,135,0.0574,0.5081,0.0051
+corrected,Fish,87,0.3905,0.0002,0.0643
+corrected,Fungi,270,0.2305,0.0001,0.063
+corrected,Insecta,151,0.4907,0.0,0.0757
+corrected,Land plants,108,-0.0503,0.6054,0.0242
+corrected,Mammalia,135,0.1143,0.1867,0.0059

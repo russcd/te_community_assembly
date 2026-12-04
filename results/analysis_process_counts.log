@@ -1,0 +1,24 @@
+n genomes with >=2 subfamilies: 1080
+median copies/genome 224205   median subfamilies 622
+
+=== ABUNDANCE form of Prediction 1 ===
+Does dominance rise with total copy number N?
+  Spearman(gini, N) = +0.808
+  Spearman(dom1, N) = -0.671
+  Spearman(J, N) = -0.426
+
+=== dominance vs N, controlling richness S ===
+  gini ~ logN + logS:  logN b=+0.070 t=+37.7 p=0 | logS b=-0.056 t=-13.4
+
+=== RICHNESS form (recomputed from real copy vectors, matched-richness null) ===
+  dH_raw ~ logS:  b=-0.117 t=-21.4 p=0
+  mean dH_raw -0.320 nats | 75% below null | median eff. div lost 24%
+
+=== + genome-size control ===
+  dH_raw ~ logS + log(asm):  logS b=+0.040 t=+3.9 | log(asm) b=-0.196 t=-17.5
+
+=== rank-abundance: does the distribution get steeper with N? ===
+  Spearman(rank-abundance slope, N) = -0.709
+  (more negative slope = steeper = more dominated)
+
+saved

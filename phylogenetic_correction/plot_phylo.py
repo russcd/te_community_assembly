@@ -1,10 +1,20 @@
+# Figure: dominance scales with abundance independently of phylogeny (a partial residuals + per-lineage lines, b within-lineage slopes, c across models).
+# Run fit_pgls.R and fit_timetree.R first. Writes figures/phylo_stacked.{png,pdf}.
 import pandas as pd, numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 from matplotlib.gridspec import GridSpec
 plt.rcParams.update({'font.family':'DejaVu Sans','axes.spines.top':False,'axes.spines.right':False,
  'font.size':9.5,'axes.labelsize':10,'xtick.labelsize':8.5,'ytick.labelsize':8.8})
 
-d=pd.read_csv('pgls_clades.tsv',sep='\t').dropna(subset=['clade','gini','logN','logS'])
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]; DATA = ROOT / "data"; FIG = ROOT / "figures"; RES = ROOT / "results" / "phylogenetic_correction"
+FIG.mkdir(parents=True, exist_ok=True)
+# model estimates come from fit_pgls.R (run it first); the Bayesian estimate from its optional brms run, else from the stored original run
+R_ = pd.read_csv(RES / "pgls_gini_logN_results.csv").set_index("model")
+bay_f = RES / "bayesian_gini_logN_results.csv"
+B_ = pd.read_csv(bay_f if bay_f.exists() else DATA / "external" / "bayesian_phylo_mm_estimate.csv").iloc[0]
+T_ = pd.read_csv(RES / "timetree_gini_logN_results.csv").set_index("model")          # from fit_timetree.R
+d=pd.read_csv(DATA/'derived'/'pgls_clades.tsv',sep='\t').dropna(subset=['clade','gini','logN','logS'])
 def rs(y,x):
     X=np.column_stack([np.ones(len(x)),x]); return y-X@np.linalg.pinv(X.T@X)@X.T@y
 d['rx']=rs(d.logN.values,d.logS.values); d['ry']=rs(d.gini.values,d.logS.values)
@@ -34,7 +44,7 @@ ax.axhline(0,c='#bbb',lw=.6); ax.axvline(0,c='#bbb',lw=.6)
 ax.set_xlabel(r'total TE copies  $\log N$   (residual $|\,\log S$)')
 ax.set_ylabel(r'copy-number inequality, Gini'+'\n'+r'(residual $|\,\log S$)')
 ax.text(-0.16,1.02,'a',transform=ax.transAxes,fontsize=13,fontweight='bold',va='top')
-ax.text(.96,.05,r'overall PGLS $\beta_{\log N}=0.108$',transform=ax.transAxes,ha='right',
+ax.text(.96,.05,r'overall PGLS $\beta_{\log N}=%.3f$'%R_.loc['PGLS, lambda-ML','beta_logN'],transform=ax.transAxes,ha='right',
         fontsize=8.3,fontweight='bold')
 
 # legend as small swatches under panel a
@@ -53,7 +63,7 @@ for c in order:
     bh=np.linalg.lstsq(X,y,rcond=None)[0]; resid=y-X@bh; sig=(resid@resid)/(n-2)
     se=np.sqrt(sig*np.linalg.inv(X.T@X)[1,1]); rows.append((c,n,bh[1],se))
 rows=rows[::-1]; yv=np.arange(len(rows))
-ax2.axvspan(0.10768-0.008,0.10768+0.008,color='#444',alpha=.10,zorder=0)
+pg=R_.loc['PGLS, lambda-ML']; ax2.axvspan(pg.beta_logN-1.96*pg.se,pg.beta_logN+1.96*pg.se,color='#444',alpha=.10,zorder=0)
 for i,(c,n,bb,se) in enumerate(rows):
     ax2.plot([bb-1.96*se,bb+1.96*se],[yv[i]]*2,c=pal[c],lw=2.3,solid_capstyle='round',zorder=2)
     ax2.scatter(bb,yv[i],s=44,c=pal[c],edgecolor='white',lw=1,zorder=3)
@@ -65,11 +75,11 @@ ax2.text(-0.16,1.02,'b',transform=ax2.transAxes,fontsize=13,fontweight='bold',va
 
 # ===== c: model-comparison forest =====
 ax3=fig.add_subplot(gs[2,0])
-mods=[("OLS (no phylogeny)",0.07016,0.002016,gray),
-      (r"PGLS, $\lambda$-ML",0.10768,0.004106,navy),
-      ("PGLS, equal branches",0.11541,0.004204,navy),
-      ("Bayesian phylo. MM",0.11000,None,gold)]
-bl,bh_=0.09936,0.11583; mods=mods[::-1]; ym=np.arange(len(mods))
+mods=[("OLS (no phylogeny)",R_.loc['OLS (no phylogeny)','beta_logN'],R_.loc['OLS (no phylogeny)','se'],gray),
+      (r"PGLS, $\lambda$-ML",R_.loc['PGLS, lambda-ML','beta_logN'],R_.loc['PGLS, lambda-ML','se'],navy),
+      ("PGLS, time-calibrated\ntree (subset)",T_.loc['PGLS, time-calibrated tree (TimeTree)','beta_logN'],T_.loc['PGLS, time-calibrated tree (TimeTree)','se'],navy),
+      ("Bayesian phylo. MM",B_.beta_logN,None,gold)]
+bl,bh_=B_.lo,B_.hi; mods=mods[::-1]; ym=np.arange(len(mods))
 pc=[m[1] for m in mods if m[3] in (navy,gold)]
 ax3.axvspan(min(pc),max(pc),color=navy,alpha=.06,zorder=0)
 for i,(lab_,est,se,col) in enumerate(mods):
@@ -83,5 +93,5 @@ ax3.set_ylim(-0.7,len(mods)-0.3); ax3.set_xlim(-0.01,0.135)
 ax3.set_xlabel(r'abundance slope $\beta_{\log N}$  across models')
 ax3.text(-0.16,1.05,'c',transform=ax3.transAxes,fontsize=13,fontweight='bold',va='top')
 
-fig.savefig('/mnt/user-data/outputs/phylo_stacked.png',dpi=230,bbox_inches='tight',facecolor='white')
+fig.savefig(FIG/'phylo_stacked.png',dpi=230,bbox_inches='tight',facecolor='white'); fig.savefig(FIG/'phylo_stacked.pdf',bbox_inches='tight',facecolor='white')
 print('saved stacked')

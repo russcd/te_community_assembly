@@ -1,3 +1,8 @@
+# Conceptual schematic (arrival-dominated vs expansion-dominated communities). Run: python3 concept/plot_conceptual_muller.py
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]               # repository root
+DATA = ROOT / "data"; FIG = ROOT / "figures"; OUT = ROOT / "results" / "concept"
+OUT.mkdir(parents=True, exist_ok=True); FIG.mkdir(parents=True, exist_ok=True)
 import numpy as np, matplotlib
 matplotlib.use('Agg'); import matplotlib.pyplot as plt
 import matplotlib.colors as mcolors
@@ -117,5 +122,5 @@ draw(axes[0],arrival_dominated,'Arrival-dominated\n(even community)',xscale,labe
 draw(axes[1],expansion_dominated,'Expansion-dominated\n(unequal community)',xscale,label_intro=True)
 fig.text(0.5,0.015,'number of elements  (stream width)',ha='center',fontsize=9.5)
 plt.tight_layout(rect=[0.03,0.03,1,1])
-fig.savefig('/mnt/user-data/outputs/conceptual_muller.png',dpi=200,bbox_inches='tight',facecolor='white')
+fig.savefig(FIG/'conceptual_muller.png',dpi=200,bbox_inches='tight',facecolor='white'); fig.savefig(FIG/'conceptual_muller.pdf',bbox_inches='tight',facecolor='white')
 print('saved')

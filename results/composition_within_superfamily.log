@@ -1,0 +1,7 @@
+LTR   n= 838  rho=+0.584 p=6.5e-78  beta=+0.0611
+LINE  n= 732  rho=+0.740 p=5.7e-128  beta=+0.0639
+DNA   n= 779  rho=+0.622 p=1.4e-84  beta=+0.0516
+SINE  n= 376  rho=+0.656 p=1.3e-47  beta=+0.0720
+RC    n= 385  rho=+0.394 p=1.0e-15  beta=+0.0376
+
+saved figures/within_superfamily.png

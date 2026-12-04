@@ -1,0 +1,51 @@
+TimeTree tips: 625  | analysis rows: 1047 
+matched to TimeTree: 614 
+final N for fit: 605 
+tree depth (My): 1598.5 
+
+--- TimeTree PGLS: gini ~ logN + logS, lambda ML ---
+
+Call:
+pgls(formula = gini ~ logN + logS, data = cd, lambda = "ML")
+
+Residuals:
+       Min         1Q     Median         3Q        Max 
+-0.0180707 -0.0018967 -0.0001758  0.0015966  0.0119900 
+
+Branch length transformations:
+
+kappa  [Fix]  : 1.000
+lambda [ ML]  : 0.897
+   lower bound : 0.000, p = < 2.22e-16
+   upper bound : 1.000, p = < 2.22e-16
+   95.0% CI   : (0.841, 0.934)
+delta  [Fix]  : 1.000
+
+Coefficients:
+              Estimate Std. Error  t value Pr(>|t|)    
+(Intercept)  0.0177968  0.0507275   0.3508   0.7258    
+logN         0.1064453  0.0051514  20.6635   <2e-16 ***
+logS        -0.0968867  0.0070534 -13.7361   <2e-16 ***
+---
+Signif. codes:  0 '***' 0.001 '**' 0.01 '*' 0.05 '.' 0.1 ' ' 1
+
+Residual standard error: 0.003339 on 602 degrees of freedom
+Multiple R-squared: 0.4438,	Adjusted R-squared: 0.442 
+F-statistic: 240.2 on 2 and 602 DF,  p-value: < 2.2e-16 
+
+lambda: 0.8974821 
+
+--- OLS baseline (same taxa) ---
+               Estimate  Std. Error   t value      Pr(>|t|)
+(Intercept)  0.11936454 0.010516642  11.35006  3.439381e-27
+logN         0.06949162 0.002356338  29.49136 5.848354e-119
+logS        -0.05815236 0.004280336 -13.58593  7.324227e-37
+
+--- beta_logN: TimeTree (dated) vs OLS on the same 605 taxa ---
+                  Estimate Std. Error  t value Pr(>|t|)
+TimeTree_lambdaML  0.10645    0.00515 20.66352        0
+OLS_sameTaxa       0.06949    0.00236 29.49136        0
+
+Compare this beta_logN (dated branch lengths) to the OTL/Grafen value (0.108).
+ Agreement across an independent, time-calibrated tree further rules out
+ branch-length and topology artifacts.

@@ -1,0 +1,18 @@
+analysis,n_genomes,depth_copies,rho,P
+"(1) depth-matched group: Spearman(Gini, N)",135,,0.5994244463954738,1.5776326278199197e-14
+"(1) depth-matched group: partial, Gini ~ log N | log S",135,,0.8142717783630866,3.242610527146211e-33
+"(2) unrarefied, same genomes (D = smallest N among mammals)",135,,0.8142717783630866,3.242610527146211e-33
+"(2) RAREFIED to D = 1,625,134 copies (smallest N among mammals): partial, Gini_rar ~ log N | log S_rar",135,1625134.0,0.8116086235489222,7.603943692746429e-33
+"(2) RAREFIED to D = 1,625,134 copies (smallest N among mammals): Spearman(Gini_rar, N)",135,1625134.0,0.598014827821676,1.883545050758457e-14
+"(2) unrarefied, same genomes (D = 10th percentile of N)",121,,0.7722463080883347,3.384364656678218e-25
+"(2) RAREFIED to D = 2,310,655 copies (10th percentile of N): partial, Gini_rar ~ log N | log S_rar",121,2310655.0,0.7715079257553176,4.0063883862435982e-25
+"(2) RAREFIED to D = 2,310,655 copies (10th percentile of N): Spearman(Gini_rar, N)",121,2310655.0,0.4724427584338164,4.472181058191817e-08
+"(2) unrarefied, same genomes (D = fixed, 100,000)",135,,0.8142717783630866,3.242610527146211e-33
+"(2) RAREFIED to D = 100,000 copies (fixed, 100,000): partial, Gini_rar ~ log N | log S_rar",135,100000.0,0.8067066627646083,3.5255245974167283e-32
+"(2) RAREFIED to D = 100,000 copies (fixed, 100,000): Spearman(Gini_rar, N)",135,100000.0,0.5825041459369819,1.252117105131507e-13
+"(2) unrarefied, same genomes (D = fixed, 10,000)",135,,0.8142717783630866,3.242610527146211e-33
+"(2) RAREFIED to D = 10,000 copies (fixed, 10,000): partial, Gini_rar ~ log N | log S_rar",135,10000.0,0.6219637108574775,8.207023715660117e-16
+"(2) RAREFIED to D = 10,000 copies (fixed, 10,000): Spearman(Gini_rar, N)",135,10000.0,0.4344990732611453,1.3986674070001386e-07
+"(2) unrarefied, same genomes (D = fixed, 3,000)",135,,0.8142717783630866,3.242610527146211e-33
+"(2) RAREFIED to D = 3,000 copies (fixed, 3,000): partial, Gini_rar ~ log N | log S_rar",135,3000.0,0.24065944785874552,0.004928739232009496
+"(2) RAREFIED to D = 3,000 copies (fixed, 3,000): Spearman(Gini_rar, N)",135,3000.0,0.2576285240464345,0.0025560166907068024

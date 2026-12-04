@@ -1,0 +1,17 @@
+Kimura rows: repaired parse 1021164, lenient parse 1018986 -> 2178 rows silently lost to fused lines
+genomes in counts table: 1091; subfamilies: 985742; in BLAST table: 424543 (43.1%); copy numbers agree where both exist: 1.0000
+BLAST rows not found in counts table: 1481
+subfamilies with no Kimura divergence: 5222 (incl. 432 negative values in 250 genomes set to missing)
+
+Validation: reconstructing the ORIGINAL inputs from the same tables
+  S        equal in 100.0% of 1003 genomes
+  n_arr(5) equal in 100.0%;  n_exp(5) equal in 100.0%
+  Gini     equal (1e-6) in 100.0%;  J equal in 100.0%
+
+Corrected inputs written for 1003 genomes (same genomes as the original input)
+  median S: original 303 -> corrected 706
+  t=3%: mean arrivals/genome  original 6.3 -> corrected 19.1   (genomes with >=1: 61% -> 79%)
+  t=4%: mean arrivals/genome  original 12.9 -> corrected 36.0   (genomes with >=1: 71% -> 87%)
+  t=5%: mean arrivals/genome  original 22.2 -> corrected 58.2   (genomes with >=1: 79% -> 92%)
+  t=6%: mean arrivals/genome  original 33.7 -> corrected 85.0   (genomes with >=1: 85% -> 95%)
+  t=7%: mean arrivals/genome  original 47.4 -> corrected 115.9   (genomes with >=1: 90% -> 97%)

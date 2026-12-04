@@ -1,0 +1,2 @@
+"model","beta_logN","median","sd","lo","hi","phylo_signal","phylo_signal_lo","phylo_signal_hi","n_draws","note"
+"Bayesian phylogenetic mixed model",0.10768042922041,0.107745876553532,0.00419984437217701,0.0993601736144198,0.115831606175632,0.924849754119104,0.891797594306498,0.949834865811185,6000,"Posterior of beta_logN from the original brms run (gini ~ logN + logS + (1 | gr(phylo, cov = A)); 4 chains, 3000 iterations, 1500 warmup). Regenerate with RUN_BRMS=1 Rscript phylogenetic_correction/fit_pgls.R, or recompute from the saved fit with this script."

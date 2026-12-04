@@ -1,10 +1,16 @@
+# Run: python3 composition/within_superfamily.py  (reads data/derived/subfamily_table.tsv.gz; writes figures/within_superfamily.*)
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]               # repository root
+DATA = ROOT / "data"; FIG = ROOT / "figures"; OUT = ROOT / "results" / "composition"
+OUT.mkdir(parents=True, exist_ok=True); FIG.mkdir(parents=True, exist_ok=True)
 # Within-superfamily abundance->dominance test (Approach 3) + figure.
 # Shows the abundance-dominance relationship holds within each major TE class
 # separately, ruling out element-type composition as the driver.
 #
 # Inputs (same directory):
-#   kimura_subfam_summaries_tsv.gz   (species, Class/fam, subfam, Mean_Kimura, ...)
-#   subfamily_blast_results_tsv.gz   (species, subfamily, orphan, count, young)
+#   subfamily_table.tsv.gz   (species, sub, class_fam, count, orphan, had_blast_hit, K), from
+#                            arrival/build_arrival_inputs.py: ALL subfamilies with >=6 copies,
+#                            zero-BLAST-hit subfamilies kept, Kimura table repaired
 # Output:
 #   within_superfamily.png  and printed table
 import pandas as pd, numpy as np, matplotlib
@@ -14,12 +20,9 @@ plt.rcParams.update({'font.family':'DejaVu Sans','axes.spines.top':False,'axes.s
  'font.size':9,'axes.labelsize':10,'xtick.labelsize':8.5,'ytick.labelsize':8.5})
 
 # ---- load & merge ----
-k=pd.read_csv('kimura_subfam_summaries_tsv.gz',sep='\t',on_bad_lines='skip')
-bl=pd.read_csv('subfamily_blast_results_tsv.gz',sep='\t')
-bl['subfam']=bl.subfamily.str.split('#').str[0]
-m=bl.merge(k[['species','subfam','Class/fam']],on=['species','subfam'],how='left')
-m=m[m['count']>0].copy()
-m['super']=m['Class/fam'].astype(str).str.split('/').str[0].replace({'nan':'Unknown'})
+t=pd.read_csv(DATA/'derived'/'subfamily_table.tsv.gz',sep='\t',usecols=['species','class_fam','count'])
+m=t[t['count']>0].copy()
+m['super']=m['class_fam'].astype(str).str.split('/').str[0].replace({'nan':'Unknown'})
 
 def gini(x):
     x=np.sort(x[x>0]); n=len(x)
@@ -85,5 +88,5 @@ axB.set_xlabel(r'within-class abundance slope  $\beta_{\log N}$')
 axB.set_xlim(0,axB.get_xlim()[1])
 axB.text(-0.13,1.04,'b',transform=axB.transAxes,fontsize=13,fontweight='bold')
 
-fig.savefig('within_superfamily.png',dpi=220,bbox_inches='tight',facecolor='white')
-print('\nsaved within_superfamily.png')
+fig.savefig(FIG/'within_superfamily.png',dpi=220,bbox_inches='tight',facecolor='white'); fig.savefig(FIG/'within_superfamily.pdf',bbox_inches='tight',facecolor='white')
+print('\nsaved figures/within_superfamily.png')

@@ -1,0 +1,17 @@
+=== cross-species (n=184) ===
+  rho(dN/dS, total TE copies ) = +0.592  p=8.5e-19
+  rho(dN/dS, genome size     ) = +0.795  p=2e-41
+  rho(dN/dS, arrival fraction) = -0.599  p=2.5e-19
+
+=== within-clade rho(dN/dS, total TE copies) ===
+  Insecta    n= 64  rho=+0.001  p=1
+  Mammalia   n= 51  rho=-0.117  p=0.41
+  Fish       n= 41  rho=+0.171  p=0.29
+  Aves       n= 18  rho=-0.333  p=0.18
+=== within-clade rho(dN/dS, arrival fraction) ===
+  Insecta    n= 64  rho=-0.094  p=0.46
+  Mammalia   n= 51  rho=+0.115  p=0.42
+  Fish       n= 41  rho=+0.357  p=0.022
+  Aves       n= 18  rho=-0.150  p=0.55
+
+saved /mnt/user-data/outputs/te_community_assembly/figures/dnds_arrival.png

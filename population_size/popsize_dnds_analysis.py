@@ -1,3 +1,7 @@
+from pathlib import Path
+ROOT = Path(__file__).resolve().parents[1]               # repository root
+DATA = ROOT / "data"; FIG = ROOT / "figures"; OUT = ROOT / "results" / "population_size"
+OUT.mkdir(parents=True, exist_ok=True); FIG.mkdir(parents=True, exist_ok=True)
 #!/usr/bin/env python3
 """
 Population-size proxy (dN/dS) versus TE content and TE arrival.
@@ -8,7 +12,7 @@ arrivals, across species and within each clade. The result: strong cross-species
 correlations that collapse to within-clade nulls, reproducing the classical
 mutational-hazard pattern while confirming it does not hold within lineages.
 
-Input:  popsize_dnds_input.tsv   (one row per genome)
+Input:  results/population_size/popsize_dnds_input.tsv   (one row per genome; run build_popsize_input.py first)
   columns:
     species             genome/species name
     clade               major clade assignment
@@ -19,7 +23,7 @@ Input:  popsize_dnds_input.tsv   (one row per genome)
     arrival_fraction    n_recent_arrivals / te_richness
     genome_size_bp      assembly length in bp
 
-Output: dnds_arrival.png   (4-panel figure)
+Output: figures/dnds_arrival.png   (4-panel figure)
         printed correlation table (cross-species and within-clade)
 
 Usage:  python3 popsize_dnds_analysis.py
@@ -30,8 +34,8 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 from scipy import stats
 
-INPUT = "popsize_dnds_input.tsv"
-OUTPUT_FIG = "dnds_arrival.png"
+INPUT = OUT / "popsize_dnds_input.tsv"      # written by build_popsize_input.py
+OUTPUT_FIG = FIG / "dnds_arrival.png"
 CLADES = ["Insecta", "Mammalia", "Fish", "Aves"]   # well-sampled clades for within-clade tests
 MIN_N = 15                                          # minimum genomes to report a within-clade correlation
 

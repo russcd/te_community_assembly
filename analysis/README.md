@@ -1,0 +1,9 @@
+# analysis: dominance and abundance (prediction 1)
+1. `process_counts.py` computes per-genome richness S, copies N, Shannon H, Pielou J, Gini, dominance and effective number from `data/raw/TE_subfamily_counts_by_species.tsv.gz`; runs the broken-stick null at matched richness (seeded, `default_rng(17)`); prints the statistics quoted in the text; writes `results/analysis/p1_counts.tsv`.
+2. `plot_prediction.py` draws the dominance figure (a Gini vs N, b rank-abundance curves, c rank-abundance slope vs N, d partial relationship, e deviation from the broken-stick null). Correlations printed on the panels are computed from the data.
+3. `plot_supplement_genome_size.py` draws the supplementary figure showing that the dominance-abundance relationship is not a genome-size effect (partial Spearman correlations are computed from the data).
+
+`python3 analysis/process_counts.py && python3 analysis/plot_prediction.py && python3 analysis/plot_supplement_genome_size.py`
+Uses the 1,080 genomes with at least two subfamilies. Log of the printed statistics: `results/analysis_process_counts.log`.
+4. `sampling_depth_controls.py` (reconstructed from the manuscript description) tests whether the dominance-abundance relationship is a sampling-depth artefact: (1) within mammals, whose total copy numbers span only a 6.9-fold range (partial rho 0.814, P = 3e-33), and (2) after rarefying every mammalian genome's copy numbers to a common depth (multivariate hypergeometric, 200 replicates, seeded). Writes `results/analysis/sampling_depth_controls.csv`; log in `results/analysis_sampling_depth_controls.log`.
+   Rarefying to 1.6 million or 2.3 million copies removes no subfamilies, so the informative depths are the shallow ones: partial rho stays 0.81 at 100,000 copies (4% of richness lost), falls to 0.62 at 10,000 (22% lost) and 0.24 at 3,000 (44% lost, still P = 0.005).
