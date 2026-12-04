@@ -1,8 +1,0 @@
-# arrival: EXPLORATORY, not used for the paper's claims
-An attempt to read recent horizontal arrival from isolation within the genome: a young subfamily (Kimura divergence < t%) with no BLAST relative in the same genome is called an "arrival"; a young subfamily with a relative is called "expansion".
-**Why it is not used:** about 90% of young subfamilies are orphans (arrivals), and orphan status barely differs between old and young subfamilies (93% vs 90%), so "arrival" is essentially "young". Human and mouse, where recent transfer should be rare, still show arrivals (resident ERV and L1 subfamilies). About 62% of young arrivals also rest on the assumption that subfamilies missing from the BLAST table had no hits.
-
-- `build_arrival_inputs.py` rebuilds the arrival inputs and the shared `data/derived/` tables. It also fixes three defects of the original pipeline: zero-BLAST-hit subfamilies were dropped (the BLAST table holds only 43% of subfamilies), about 2,200 Kimura rows were lost to fused lines, and negative Kimura values were counted as young. It reproduces the *original* inputs exactly (validation printed to `results/arrival/build_report.txt`).
-- `fit_arrival_pgls.R` Gini ~ arrival + expansion + log S by OLS and PGLS at cut-offs of 3-7% -> `arrival_pgls_results.csv`; `plot_arrival_result.py` draws it. `fit_arrival_decomposition.R` separates the effects of the three input changes (slow; not rerun after the negative-value fix).
-- `arrival_vs_genome_size.py` arrival fraction by lineage and against genome size.
-Run: `python3 arrival/build_arrival_inputs.py`, then `Rscript arrival/fit_arrival_pgls.R`, then `python3 arrival/plot_arrival_result.py`.

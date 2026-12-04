@@ -1,2 +1,0 @@
-# arrival_artefact: EXPLORATORY check of detection artefacts in the arrival proxy
-`arrival_richness_check.py` tests whether missed arrivals (those resembling a resident family) could produce the arrival-richness relationship; `arrival_fraction_by_clade.py` tabulates arrival fraction by lineage. Both read `data/derived/arrival_master.tsv`. See `arrival/README.md` for why the arrival proxy is not used.
